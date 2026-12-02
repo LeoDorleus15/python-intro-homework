@@ -15,9 +15,11 @@ try:
                 continue
 
             try:
-                name = row["name"].strip()
-                category = row["category"].strip()
-                amount = float(row["amount"].strip())
+                name = (row["name"] or "").strip()
+                category = (row["category"] or "").strip()
+                if not name or not category:
+                    raise ValueError("missing name or category")
+                amount = float((row["amount"] or "").strip())
                 clean_rows.append({"name": name, "category": category, "amount": amount})
             except ValueError as e:
                 skipped_rows.append(f"Row {row_num}: ValueError — {e}")
