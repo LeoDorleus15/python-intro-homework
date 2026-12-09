@@ -32,3 +32,44 @@ def fetch_data(region: str, limit: int = 100) -> list[dict]:
 
     objects = payload.get("data", {}).get("objects", [])
     return objects if isinstance(objects, list) else []
+
+def process_data(
+    records: list[dict], min_population: int | None = None
+) -> list[dict]:
+    """Transform raw country objects into clean dicts and optionally filter by population."""
+    cleaned: list[dict] = []
+
+    for country in records:
+        if not isinstance(country, dict):
+            continue
+
+        names = country.get("names")
+        name = names.get("common") if isinstance(names, dict) else None
+        name = name or "Unknown"
+
+        capitals = country.get("capitals")
+        if isinstance(capitals, list) and capitals and isinstance(capitals[0], dict):
+            capital = capitals[0].get("name") or "N/A"
+        else:
+            capital = "N/A"
+
+        subregion = country.get("subregion") or "N/A"
+
+        population = country.get("population")
+        if not isinstance(population, int) or isinstance(population, bool):
+            population = 0
+
+        if min_population is not None and population < min_population:
+            continue
+
+        cleaned.append(
+            {
+                "name": name,
+                "capital": capital,
+                "subregion": subregion,
+                "population": population,
+            }
+        )
+
+    cleaned.sort(key=lambda item: item["population"], reverse=True)
+    return cleaned
