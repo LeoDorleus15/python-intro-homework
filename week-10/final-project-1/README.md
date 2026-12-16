@@ -14,6 +14,7 @@ cd week-10/final-project-1
 pip install -r requirements.txt
 export RESTCOUNTRIES_API_KEY="your-key-here"   # Windows PowerShell: $env:RESTCOUNTRIES_API_KEY="your-key-here"
 python main.py
+Sample output is saved in `exports/sample_europe.csv`.
 ```
 
 ## CLI Interactions
