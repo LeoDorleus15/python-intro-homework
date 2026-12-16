@@ -1,56 +1,59 @@
-# python-intro-homework
+# Country Explorer CLI
 
-This is your homework repository for the Python Intro course. Each week you'll add your assignment here alongside starter data files provided by the course.
+A command-line tool that gets country data for a region from the REST Countries API, cleans it, and lets you export it to a CSV file.
 
-## Repository Structure
+## Extension Track
+**Option B: Data Cleaning.** Records are cleaned and validated, then exported to CSV with `csv.DictWriter`. Standard library modules used: `csv`, `os`, `datetime`.
 
-```
-python-intro-homework/
-  week-1/
-    data/               ← starter files provided for you
-  week-2/
-    data/
-  ...
-  week-7/
-    data/
-      expenses.csv
-      notes.txt
-      students.csv
-    assignment-7/       ← your work goes here
-      warmup1.py
-      warmup2.py
-      ...
+## API Used
+**REST Countries v5 API** (`https://api.restcountries.com/countries/v5/region/{region}`). It needs an API key, read from the `RESTCOUNTRIES_API_KEY` environment variable.
+
+## How to Run
+```bash
+pip install -r requirements.txt
+export RESTCOUNTRIES_API_KEY="your-key-here"   # Windows PowerShell: $env:RESTCOUNTRIES_API_KEY="your-key-here"
+python main.py
+Sample output is saved in `exports/sample_europe.csv`.
 ```
 
-Each week's `data/` folder contains any files your assignments need — CSVs, text files, and other resources. **Do not edit files in `data/`.** Your work lives in your `assignment-[#]` folder. Blank folders have a `.gitkeep` — don't worry about deleting this, it's just a placeholder.
+## CLI Interactions
+1. **Region:** Africa, Americas, Asia, Europe, or Oceania (not case-sensitive).
+2. **Minimum population (optional):** press Enter to skip. Commas are allowed (e.g. `50,000,000`).
+3. **Export to CSV? (y/n):** `y` saves a timestamped file in `exports/`.
 
-## Your Workflow Each Week
+Results are sorted from largest to smallest population. Bad input (invalid region, non-numeric or negative population) prints a message and exits. If the API call fails, the program prints the error and stops. The program also reports how many invalid records were skipped.
 
-1. Pull the latest from `main` so you have the week's data files:
-   ```bash
-   git checkout main
-   git pull origin main
-   ```
-2. Create a new branch for the week's assignment:
-   ```bash
-   git checkout -b assignment-[#]
-   ```
-3. Create your working folder inside the week's folder:
-   ```bash
-   mkdir week-[#]/assignment-[#]
-   cd week-[#]/assignment-[#]
-   ```
-4. Write your code there. Reference data files using a relative path — for example:
-   ```python
-   with open("../data/expenses.csv", "r") as file:
-       ...
-   ```
-   The `..` moves up one level from your `assignment-[#]` folder to the `week-[#]` folder, then into `data/`. Each week's assignment instructions will show you the exact paths to use.
+## Code Structure
+| Function | What it does |
+|---|---|
+| `get_user_inputs()` | Asks for and validates input |
+| `fetch_data()` | Calls the API, returns `[]` on error |
+| `coerce_population()` | Converts population to a non-negative `int`, or `None` |
+| `is_valid()` | Checks a record has a name and a valid population |
+| `clean_data()` | Keeps needed fields, fixes types, skips invalid records |
+| `filter_and_sort()` | Applies the population filter and sorts |
+| `display_results()` | Prints the table |
+| `build_export_path()` | Makes the `exports/` folder and a timestamped filename |
+| `export_to_csv()` | Writes the CSV |
+| `main()` | Runs the steps in order |
 
-5. Commit and push your branch, then open a pull request from `assignment-[#]` into `main`. Submit the PR link (not the repo link) in the LMS.
+## Data Cleaning Decisions
 
-## What to Submit
+I included `name`, `capital`, `subregion`, `region`, and `population` in the CSV
+and left out the other API fields because the CLI never uses them. Records with
+no name or with a missing, negative, or non-numeric population are skipped
+entirely, because a default population of 0 would look like real data and distort
+the sort and the filter. Missing `capital` and `subregion` values are filled with
+`"N/A"`, since some territories have no capital but are still valid countries.
+Population is coerced to `int` (handling floats and strings like `"1,234"`) inside
+a `try/except`, and `region` is added from the user's choice so each CSV row
+describes itself. The program reports how many records were skipped after each run.
 
-Your pull request should contain only your `.py` files and any output files your programs generate (like `food_report.txt`). It should not include changes to files in `data/`.
+A sample export is in `exports/sample_europe.csv`.
 
-The PR URL should look like `github.com/your-username/python-intro-homework/pull/[number]`, *not the link to your repo homepage*.
+## Video Demo
+[Watch the walkthrough](https://www.loom.com/share/98bb9549ff1d4603b776468b2411544a)
+
+## Future Improvements
+- Ask again on bad input instead of exiting.
+- Add unit tests for `clean_data()` and `is_valid()`.
